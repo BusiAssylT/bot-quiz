@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Какой бот вам нужен?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="light"] {
+  --color-bg: #f5f3ef;
+  --color-surface: #faf9f7;
+  --color-surface-2: #ffffff;
+  --color-surface-offset: #eeebe6;
+  --color-divider: #dcd9d5;
+  --color-border: #d4d1ca;
+  --color-text: #2a2520;
+  --color-text-muted: #7a7570;
+  --color-text-faint: #b5b1ab;
+  --color-text-inverse: #f9f8f4;
+  --color-primary: #7c6d5e;
+  --color-primary-hover: #5e5049;
+  --color-primary-active: #3f342a;
+  --color-primary-highlight: #e4ddd6;
+  --color-accent: #c9856b;
+  --color-accent-hover: #b56c52;
+  --color-accent-soft: #f5e8e3;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem; --space-20: 5rem;
+  --shadow-sm: 0 1px 3px oklch(0.2 0.02 60 / 0.07);
+  --shadow-md: 0 4px 14px oklch(0.2 0.02 60 / 0.1);
+  --shadow-lg: 0 12px 36px oklch(0.2 0.02 60 / 0.13);
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="dark"] {
+  --color-bg: #1a1814;
+  --color-surface: #201e1a;
+  --color-surface-2: #252220;
+  --color-surface-offset: #2c2926;
+  --color-divider: #302d2a;
+  --color-border: #3a3733;
+  --color-text: #d4d0cb;
+  --color-text-muted: #857f79;
+  --color-text-faint: #5a5550;
+  --color-text-inverse: #2b2820;
+  --color-primary: #b5a898;
+  --color-primary-hover: #cec4b8;
+  --color-primary-active: #e0d9d1;
+  --color-primary-highlight: #312d29;
+  --color-accent: #d4927c;
+  --color-accent-hover: #c07866;
+  --color-accent-soft: #3a2820;
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.2);
+  --shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 36px oklch(0 0 0 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-bg: #1a1814; --color-surface: #201e1a; --color-surface-2: #252220;
+    --color-surface-offset: #2c2926; --color-divider: #302d2a; --color-border: #3a3733;
+    --color-text: #d4d0cb; --color-text-muted: #857f79; --color-text-faint: #5a5550;
+    --color-text-inverse: #2b2820; --color-primary: #b5a898; --color-primary-hover: #cec4b8;
+    --color-accent: #d4927c; --color-accent-soft: #3a2820;
+    --shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body {
+  min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base);
+  color: var(--color-text); background: var(--color-bg);
+  display: flex; flex-direction: column; align-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+.page {
+  width: 100%; max-width: 540px;
+  display: none; flex-direction: column; align-items: center;
+  animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+.page.active { display: flex; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.header {
+  width: 100%; max-width: 540px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: var(--space-8); margin-bottom: var(--space-2);
+}
+.logo { font-family: var(--font-display); font-size: var(--text-base); color: var(--color-text-muted); letter-spacing: 0.01em; }
+.logo span { color: var(--color-accent); }
+.theme-btn {
+  background: none; border: none; cursor: pointer; padding: var(--space-2);
+  color: var(--color-text-muted); border-radius: var(--radius-full);
+  transition: color var(--transition), background var(--transition);
+}
+.theme-btn:hover { color: var(--color-text); background: var(--color-surface-offset); }
+
+/* Progress */
+.progress-wrap { width: 100%; margin-bottom: var(--space-8); }
+.progress-bar-bg {
+  width: 100%; height: 3px; background: var(--color-divider);
+  border-radius: var(--radius-full); overflow: hidden;
+}
+.progress-bar {
+  height: 3px; background: var(--color-accent);
+  border-radius: var(--radius-full);
+  transition: width 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.progress-label {
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  margin-top: var(--space-2); text-align: right;
+}
+
+/* Intro */
+.intro-tag {
+  font-size: var(--text-xs); color: var(--color-accent);
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+.intro-title {
+  font-family: var(--font-display); font-size: var(--text-2xl);
+  line-height: 1.2; text-align: center;
+  color: var(--color-text); margin-bottom: var(--space-4);
+}
+.intro-title em { font-style: italic; color: var(--color-accent); }
+.intro-sub {
+  font-size: var(--text-base); color: var(--color-text-muted);
+  text-align: center; line-height: 1.6; max-width: 38ch;
+  margin-bottom: var(--space-8);
+}
+.intro-note {
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  text-align: center; margin-top: var(--space-4);
+}
+
+/* Buttons */
+.btn-primary {
+  background: var(--color-accent); color: #fff;
+  border: none; border-radius: var(--radius-full);
+  padding: var(--space-4) var(--space-8);
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500;
+  cursor: pointer; min-height: 52px;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  box-shadow: 0 2px 10px oklch(from var(--color-accent) l c h / 0.25);
+}
+.btn-primary:hover { background: var(--color-accent-hover); box-shadow: var(--shadow-md); }
+.btn-primary:active { transform: scale(0.98); }
+
+/* Question card */
+.q-number {
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: var(--space-3); text-align: center;
+}
+.q-text {
+  font-family: var(--font-display); font-size: var(--text-xl);
+  line-height: 1.25; text-align: center; margin-bottom: var(--space-8);
+  color: var(--color-text);
+}
+.options { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); }
+.option {
+  background: var(--color-surface); border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5);
+  cursor: pointer; text-align: left;
+  font-size: var(--text-sm); line-height: 1.5; color: var(--color-text);
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  min-height: 60px;
+}
+.option:hover {
+  border-color: var(--color-accent); background: var(--color-accent-soft);
+  box-shadow: var(--shadow-sm);
+}
+.option.selected {
+  border-color: var(--color-accent); background: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px oklch(from var(--color-accent) l c h / 0.15);
+}
+.opt-icon {
+  width: 22px; height: 22px; border-radius: var(--radius-full);
+  background: var(--color-surface-offset); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; margin-top: 1px;
+  color: var(--color-text-muted); font-weight: 600;
+  transition: background var(--transition), color var(--transition);
+}
+.option.selected .opt-icon { background: var(--color-accent); color: #fff; }
+.opt-text { flex: 1; }
+.opt-label { font-weight: 500; color: var(--color-text); display: block; margin-bottom: 2px; }
+.opt-sub { color: var(--color-text-muted); font-size: var(--text-xs); display: block; }
+
+/* Result */
+.result-icon {
+  width: 72px; height: 72px; border-radius: var(--radius-xl);
+  background: var(--color-accent-soft); display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+.result-label {
+  font-size: var(--text-xs); color: var(--color-accent);
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500;
+  margin-bottom: var(--space-2);
+}
+.result-title {
+  font-family: var(--font-display); font-size: var(--text-xl);
+  line-height: 1.2; text-align: center; margin-bottom: var(--space-4);
+}
+.result-desc {
+  font-size: var(--text-sm); color: var(--color-text-muted);
+  text-align: center; line-height: 1.65; max-width: 40ch;
+  margin-bottom: var(--space-6);
+}
+.result-tags {
+  display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center;
+  margin-bottom: var(--space-8);
+}
+.tag {
+  background: var(--color-surface-offset); border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 500;
+}
+.cta-block {
+  width: 100%; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl); padding: var(--space-6);
+  margin-bottom: var(--space-4); text-align: center;
+}
+.cta-block p {
+  font-size: var(--text-sm); color: var(--color-text-muted);
+  margin-bottom: var(--space-4); line-height: 1.6;
+}
+.btn-outline {
+  background: none; border: 1.5px solid var(--color-border); border-radius: var(--radius-full);
+  padding: var(--space-3) var(--space-6); font-family: var(--font-body);
+  font-size: var(--text-sm); font-weight: 500; cursor: pointer;
+  color: var(--color-text-muted); min-height: 44px;
+  transition: border-color var(--transition), color var(--transition), background var(--transition);
+}
+.btn-outline:hover { border-color: var(--color-primary); color: var(--color-text); background: var(--color-surface-offset); }
+.retry-link {
+  font-size: var(--text-xs); color: var(--color-text-faint); text-align: center;
+  background: none; border: none; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px; margin-top: var(--space-2);
+  transition: color var(--transition);
+}
+.retry-link:hover { color: var(--color-text-muted); }
+.signature { font-size: var(--text-xs); color: var(--color-text-faint); margin-top: var(--space-6); margin-bottom: var(--space-8); }
+.signature a { color: var(--color-accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">ИИ студия Асыл Турубаевой</div>
+  <button class="theme-btn" data-theme-toggle aria-label="Переключить тему">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  </button>
+</header>
+
+<!-- INTRO -->
+<div class="page active" id="page-intro">
+  <p class="intro-tag">Тест · 4 вопроса</p>
+  <h1 class="intro-title">Какой бот вам<br><em>нужен прямо сейчас?</em></h1>
+  <p class="intro-sub">Ответьте на 4 вопроса — и я скажу, какой инструмент снимет больше всего нагрузки именно в вашем случае.</p>
+  <button class="btn-primary" onclick="startQuiz()">Начать →</button>
+  <p class="intro-note">Без email. Без регистрации. Просто результат.</p>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label"></div>
+  </div>
+  <p class="q-number" id="q-number"></p>
+  <h2 class="q-text" id="q-text"></h2>
+  <div class="options" id="options-container"></div>
+</div>
+
+<!-- RESULT -->
+<div class="page" id="page-result">
+  <div class="result-icon" id="result-icon"></div>
+  <p class="result-label">Ваш результат</p>
+  <h2 class="result-title" id="result-title"></h2>
+  <p class="result-desc" id="result-desc"></p>
+  <div class="result-tags" id="result-tags"></div>
+  <div class="cta-block">
+    <p id="cta-text"></p>
+    <a href="https://instagram.com/assylturubayeva" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+      Написать в директ →
+    </a>
+  </div>
+  <button class="btn-outline" onclick="restartQuiz()">Пройти ещё раз</button>
+  <p class="signature">Тест создан <a href="https://instagram.com/assylturubayeva" target="_blank">@assylturubayeva</a></p>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Где у вас сейчас больше всего теряется время?",
+    options: [
+      { label: "В переписке", sub: "Одни и те же вопросы снова и снова", value: "messenger" },
+      { label: "В записи", sub: "Люди не могут нормально записаться сами", value: "booking" },
+      { label: "В онбординге", sub: "Новые клиенты не понимают, с чего начать", value: "onboarding" },
+      { label: "В контенте", sub: "Идеи есть, но руки не доходят писать", value: "content" }
+    ]
+  },
+  {
+    text: "Как сейчас общаются ваши клиенты?",
+    options: [
+      { label: "WhatsApp / Telegram", sub: "Основной канал — мессенджеры", value: "messenger" },
+      { label: "Instagram Direct", sub: "Большинство пишут в директ", value: "instagram" },
+      { label: "Email", sub: "Переписка преимущественно по почте", value: "email" },
+      { label: "Везде понемногу", sub: "Клиенты есть на разных платформах", value: "multi" }
+    ]
+  },
+  {
+    text: "Что вам важнее всего в результате?",
+    options: [
+      { label: "Меньше рутины", sub: "Хочу перестать отвечать на одно и то же", value: "automate" },
+      { label: "Не терять людей", sub: "Важно, чтобы никто не уходил без ответа", value: "retain" },
+      { label: "Выглядеть профессионально", sub: "Хочу, чтобы сервис был на уровне", value: "professional" },
+      { label: "Освободить голову", sub: "Устала держать всё в уме", value: "clarity" }
+    ]
+  },
+  {
+    text: "Как вы работаете с клиентами?",
+    options: [
+      { label: "Консультирую / веду", sub: "Коучинг, терапия, менторство, обучение", value: "consulting" },
+      { label: "Учу", sub: "Уроки, курсы, мастермайнды, воркшопы", value: "teaching" },
+      { label: "Создаю сообщество", sub: "Клуб, комьюнити, группа по интересам", value: "community" },
+      { label: "Продаю услуги / продукты", sub: "Есть что-то конкретное, что можно купить", value: "sales" }
+    ]
+  }
+];
+
+const results = {
+  FAQ: {
+    icon: "💬", title: "Бот-помощник для переписки",
+    desc: "Вы теряете время на одни и те же вопросы. Бот возьмёт на себя FAQ, встретит новых людей и объяснит, как к вам попасть — даже когда вы офлайн.",
+    tags: ["FAQ-бот", "Telegram / WhatsApp", "Автоответы", "Директ"],
+    cta: "Хотите посмотреть, как это работает вживую — напишите мне. Разберём ваш случай и я покажу, что можно собрать за пару часов."
+  },
+  BOOKING: {
+    icon: "📅", title: "Бот для записи и напоминаний",
+    desc: "Клиенты хотят записаться, но теряются в процессе — или вы сами координируете вручную. Бот проведёт их от 'хочу' до подтверждённого слота.",
+    tags: ["Запись", "Напоминания", "Расписание", "Telegram"],
+    cta: "Если запись занимает у вас больше 5 минут в день — это уже задача для бота. Напишите, покажу пример."
+  },
+  ONBOARDING: {
+    icon: "🚪", title: "Бот-онбординг для новых клиентов",
+    desc: "Новый человек пришёл — и теряется. Бот встретит, расскажет о вас, объяснит как работать, ответит на первые вопросы. Как будто вы всегда рядом.",
+    tags: ["Онбординг", "Сообщество", "Клуб", "Входящий поток"],
+    cta: "Именно такой бот я собрала для читательского клуба. Хотите похожий — пишите, покажу как это выглядит изнутри."
+  },
+  CONTENT: {
+    icon: "✍️", title: "ИИ-ассистент для текстов и идей",
+    desc: "Контент есть в голове, но не выходит наружу. Нейросеть может помочь с идеями, черновиками, переформулировками — на вашем языке и тоне.",
+    tags: ["Тексты", "Идеи для постов", "Prompt-помощник", "ChatGPT"],
+    cta: "Покажу, как я сама использую ИИ для контента — без потери голоса. Напишите в директ, поделюсь примерами."
+  }
+};
+
+const scoreMap = {
+  messenger: "FAQ", booking: "BOOKING", onboarding: "ONBOARDING",
+  content: "CONTENT", instagram: "FAQ", email: "FAQ", multi: "FAQ",
+  automate: "BOOKING", retain: "ONBOARDING", professional: "BOOKING", clarity: "CONTENT",
+  consulting: "ONBOARDING", teaching: "CONTENT", community: "ONBOARDING", sales: "BOOKING"
+};
+
+let currentQ = 0;
+let scores = { FAQ: 0, BOOKING: 0, ONBOARDING: 0, CONTENT: 0 };
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = '';
+}
+
+function startQuiz() {
+  currentQ = 0;
+  scores = { FAQ: 0, BOOKING: 0, ONBOARDING: 0, CONTENT: 0 };
+  showPage('page-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = Math.round((currentQ / questions.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Вопрос ${currentQ + 1} из ${questions.length}`;
+  document.getElementById('q-number').textContent = `${currentQ + 1} / ${questions.length}`;
+  document.getElementById('q-text').textContent = q.text;
+  const letters = ['А', 'Б', 'В', 'Г'];
+  const container = document.getElementById('options-container');
+  container.innerHTML = q.options.map((opt, i) => `
+    <button class="option" onclick="selectOption('${opt.value}', this)">
+      <span class="opt-icon">${letters[i]}</span>
+      <span class="opt-text">
+        <span class="opt-label">${opt.label}</span>
+        <span class="opt-sub">${opt.sub}</span>
+      </span>
+    </button>
+  `).join('');
+}
+
+function selectOption(value, btn) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  const mapped = scoreMap[value] || 'FAQ';
+  scores[mapped] = (scores[mapped] || 0) + 1;
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 350);
+}
+
+function showResult() {
+  document.getElementById('progress-bar').style.width = '100%';
+  const top = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+  const r = results[top];
+  document.getElementById('result-icon').textContent = r.icon;
+  document.getElementById('result-title').textContent = r.title;
+  document.getElementById('result-desc').textContent = r.desc;
+  document.getElementById('result-tags').innerHTML = r.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('cta-text').textContent = r.cta;
+  showPage('page-result');
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  scores = { FAQ: 0, BOOKING: 0, ONBOARDING: 0, CONTENT: 0 };
+  showPage('page-intro');
+}
+
+// Theme toggle
+(function(){
+  const t = document.querySelector('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  r.setAttribute('data-theme', d);
+  if(t) t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    t.setAttribute('aria-label', 'Переключить тему');
+    t.innerHTML = d === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  });
+})();
+</script>
+</body>
+</html>
